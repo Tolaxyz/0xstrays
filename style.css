@@ -1,0 +1,16 @@
+/* style.css */
+body {
+  margin: 0;
+  background-color: #16436d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+canvas {
+  border: 4px solid #fff;
+  box-shadow: 0 0 20px rgb(36, 51, 255);
+  image-rendering: pixelated;
+}
