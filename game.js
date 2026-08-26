@@ -7,16 +7,35 @@ const config = {
   backgroundColor: "#222",
 };
 
-let player, bullets, cursors, spaceKey, zombies, gameOverText;
+let player,
+  bullets,
+  cursors,
+  spaceKey,
+  zombies,
+  gameOverText,
+  scoreText,
+  restartButton;
 let lastZombieTime = 0;
 let gameOver = false;
 let score = 0;
+
+// Touch Control States
+let isTouchingUpper = false;
+let isTouchingLower = false;
+let lastTapTime = 0;
+
 const game = new Phaser.Game(config);
 
 function preload() {
   this.load.image("player", "assets/player.png");
   this.load.image("bullet", "assets/bullet.png");
   this.load.image("zombie", "assets/zombie.png");
+}
+
+function shootBullet() {
+  const bullet = bullets.create(player.x + 20, player.y, "bullet");
+  bullet.setVelocityX(400);
+  bullet.setScale(0.1);
 }
 
 function create() {
@@ -41,6 +60,7 @@ function create() {
     fontSize: "24px",
     fill: "#0f0",
   });
+
   // 🔁 Restart Button (top right)
   restartButton = this.add
     .text(660, 20, "⟳ Restart", {
@@ -50,17 +70,18 @@ function create() {
       padding: { x: 1, y: 5 },
     })
     .setInteractive()
-    .on("pointerdown", () => {
+    .on("pointerdown", (pointer, x, y, event) => {
+      event.stopPropagation(); // Prevents touch controls from registering when restarting
       this.scene.restart();
       score = 0;
       gameOver = false;
+      isTouchingUpper = false;
+      isTouchingLower = false;
     })
-    // 🔵 Hover: Light background and scale up
     .on("pointerover", () => {
       restartButton.setStyle({ backgroundColor: "#555", fill: "#0f0" });
       restartButton.setScale(1.1);
     })
-    // 🔙 Unhover: Revert to normal
     .on("pointerout", () => {
       restartButton.setStyle({ backgroundColor: "#333", fill: "#fff" });
       restartButton.setScale(1);
@@ -70,6 +91,34 @@ function create() {
   gameOverText = this.add.text(250, 250, "", {
     fontSize: "48px",
     fill: "#f00",
+  });
+
+  // 📱 Touch Screen Control Listeners
+  this.input.on("pointerdown", (pointer) => {
+    if (gameOver) return;
+
+    const currentTime = new Date().getTime();
+    const tapLength = currentTime - lastTapTime;
+
+    // Detect Double Tap (within 300ms)
+    if (tapLength < 300 && tapLength > 0) {
+      shootBullet();
+    }
+    lastTapTime = currentTime;
+
+    // Movement Direction Detection based on tap Y position
+    if (pointer.y < this.scale.height / 2) {
+      isTouchingUpper = true;
+      isTouchingLower = false;
+    } else {
+      isTouchingLower = true;
+      isTouchingUpper = false;
+    }
+  });
+
+  this.input.on("pointerup", () => {
+    isTouchingUpper = false;
+    isTouchingLower = false;
   });
 
   // 🔥 Bullet hits zombie
@@ -91,15 +140,16 @@ function create() {
 
 function update(time) {
   if (!gameOver) {
-    if (cursors.up.isDown) player.y -= 5;
-    if (cursors.down.isDown) player.y += 5;
+    // Keyboard or Touch Movement
+    if (cursors.up.isDown || isTouchingUpper) player.y -= 5;
+    if (cursors.down.isDown || isTouchingLower) player.y += 5;
 
+    // Keyboard Shooting
     if (Phaser.Input.Keyboard.JustDown(spaceKey)) {
-      const bullet = bullets.create(player.x + 20, player.y, "bullet");
-      bullet.setVelocityX(400);
-      bullet.setScale(0.1);
+      shootBullet();
     }
 
+    // Zombie Spawning
     if (time > lastZombieTime + 1000) {
       const y = Phaser.Math.Between(50, 550);
       const zombie = zombies.create(800, y, "zombie");
