@@ -49,7 +49,7 @@ function create() {
   spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
 
   // 🏆 Title
-  this.add.text(20, 10, "buffos shooter, lets get nuts!", {
+  this.add.text(20, 10, "Shiesty shooter, lets get nuts!", {
     fontSize: "28px",
     fill: "#fff",
     fontStyle: "bold",
