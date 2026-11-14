@@ -1,16 +1,65 @@
-/* style.css */
-body {
-  margin: 0;
-  background-color: #16436d;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  overflow: hidden;
+:root {
+  color-scheme: dark;
 }
 
-canvas {
-  border: 4px solid #fff;
-  box-shadow: 0 0 20px rgb(36, 255, 54);
-  image-rendering: pixelated;
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: grid;
+  place-items: center;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+    ellipse at center,
+    #225b82 0%,
+    #112b47 55%,
+    #071525 100%
+  );
+
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Game container */
+#game-container {
+  width: min(96vw, 1200px);
+  height: min(90dvh, 750px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Phaser canvas */
+#game-container canvas {
+  display: block;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  border: 2px solid rgba(173, 229, 255, 0.8);
+
+  border-radius: 12px;
+
+  box-shadow:
+    0 0 24px rgba(43, 176, 255, 0.42),
+    0 24px 70px rgba(0, 0, 0, 0.4);
+
+  /* Smooth high-resolution artwork */
+  image-rendering: auto;
+
+  /* Prevent browser touch gestures */
+  touch-action: none;
 }
